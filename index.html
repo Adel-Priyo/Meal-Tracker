@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eight Horse Man Flat | Meal Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">8</div>
+            <div>
+                <h2>Eight Horse Man</h2>
+                <p>Flat Management</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="#dashboard" class="nav-link active">⌂ Dashboard</a>
+            <a href="#meal-section" class="nav-link">▦ Meal Records</a>
+            <a href="#cost-section" class="nav-link">৳ Total Cost</a>
+            <a href="#rate-section" class="nav-link">◉ Meal Rate</a>
+            <a href="#complaint-section" class="nav-link">✎ Problems & Opinions</a>
+            <a href="#needs-section" class="nav-link">🛒 Household Needs</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Meal Management System</p>
+            <small>Eight Horse Man Flat</small>
+        </div>
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar" id="dashboard">
+            <div>
+                <p class="eyebrow">HOUSEHOLD MANAGEMENT</p>
+                <h1>Eight Horse Man Flat Meal Tracker</h1>
+                <p class="subtitle">Manage meals, expenses, household needs and opinions in one place.</p>
+                <p class="creator">Designed and made by Redwan Adel Priyo</p>
+            </div>
+
+            <div class="month-control">
+                <label for="monthPicker">Select Month</label>
+                <input type="month" id="monthPicker">
+            </div>
+        </header>
+
+
+        <section class="stats">
+            <div class="stat-card">
+                <div class="stat-icon purple">♙</div>
+                <p>Total Members</p>
+                <h2 id="peopleCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">▦</div>
+                <p>Total Meals</p>
+                <h2 id="mealCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">☀</div>
+                <p>Total Lunch</p>
+                <h2 id="lunchCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">☾</div>
+                <p>Total Dinner</p>
+                <h2 id="dinnerCount">0</h2>
+            </div>
+        </section>
+
+
+        <!-- MEAL RECORDS -->
+        <section class="panel" id="meal-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">DAILY TRACKING</p>
+                    <h2>Meal Records</h2>
+                    <p>Click a meal cell to enter or update its quantity.</p>
+                </div>
+
+                <button class="primary-btn" id="addPersonBtn">+ Add Member</button>
+            </div>
+
+            <div class="people-area">
+                <h3>Flat Members</h3>
+                <div id="peopleList" class="people-list"></div>
+            </div>
+
+            <div class="table-container">
+                <table id="mealTable">
+                    <thead id="tableHead"></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="legend">
+                <span><i class="legend-dot eaten-dot"></i> Meal recorded</span>
+                <span><i class="legend-dot missed-dot"></i> No meal</span>
+                <span><i class="legend-dot empty-dot"></i> Not entered</span>
+            </div>
+        </section>
+
+
+        <!-- TOTAL COST -->
+        <section class="panel" id="cost-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">MONTHLY FINANCE</p>
+                    <h2>Total Cost</h2>
+                    <p>Enter or update each member's monthly expense.</p>
+                </div>
+            </div>
+
+            <div class="finance-summary">
+                <div class="finance-box">
+                    <span>Total Household Cost</span>
+                    <h2 id="totalExpense">৳0.00</h2>
+                </div>
+
+                <div class="finance-box">
+                    <span>Total Meals</span>
+                    <h2 id="costTotalMeals">0</h2>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="simple-table">
+                    <thead>
+                        <tr>
+                            <th>Member Name</th>
+                            <th>Monthly Cost (৳)</th>
+                            <th>Meals</th>
+                            <th>Calculated Meal Cost (৳)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="costTableBody"></tbody>
+                </table>
+            </div>
+
+            <p class="helper-text">
+                Update each member's monthly cost. The total household cost and meal rate will be calculated automatically.
+            </p>
+        </section>
+
+
+        <!-- MEAL RATE -->
+        <section class="panel" id="rate-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">AUTOMATIC CALCULATION</p>
+                    <h2>Meal Rate</h2>
+                    <p>Individual meal expenses based on monthly meal consumption.</p>
+                </div>
+            </div>
+
+            <div class="rate-highlight">
+                <div>
+                    <span>Current Meal Rate</span>
+                    <h2 id="mainMealRate">৳0.00</h2>
+                    <p>Total household cost ÷ Total meals</p>
+                </div>
+                <div class="rate-symbol">৳</div>
+            </div>
+
+            <div class="table-container">
+                <table class="simple-table">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Total Meals</th>
+                            <th>Meal Rate</th>
+                            <th>Individual Meal Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rateTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- PROBLEMS AND OPINIONS -->
+        <section class="panel" id="complaint-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">COMMUNICATION</p>
+                    <h2>Problems, Complaints & Opinions</h2>
+                    <p>Share problems, suggestions or opinions with everyone.</p>
+                </div>
+            </div>
+
+            <form id="complaintForm" class="entry-form">
+                <div class="form-row">
+                    <div class="form-field">
+                        <label for="complaintPerson">Your Name</label>
+                        <select id="complaintPerson" required></select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="complaintType">Category</label>
+                        <select id="complaintType">
+                            <option>Problem</option>
+                            <option>Complaint</option>
+                            <option>Opinion</option>
+                            <option>Suggestion</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="complaintText">Write your message</label>
+                    <textarea id="complaintText" rows="4"
+                        placeholder="Write your problem, complaint or opinion here..."
+                        required></textarea>
+                </div>
+
+                <button class="primary-btn" type="submit">Post Message</button>
+            </form>
+
+            <div class="entry-list" id="complaintList"></div>
+        </section>
+
+
+        <!-- HOUSEHOLD NEEDS -->
+        <section class="panel" id="needs-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SHOPPING & CONTRIBUTIONS</p>
+                    <h2>Household Needs</h2>
+                    <p>Add products, enter their prices and track everyone's contributions.</p>
+                </div>
+            </div>
+
+            <form id="needForm" class="entry-form">
+                <div class="form-row">
+                    <div class="form-field">
+                        <label for="needName">Product / Item Name</label>
+                        <input type="text" id="needName" placeholder="e.g. Rice, Oil, Gas" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="needCost">Total Cost (৳)</label>
+                        <input type="number" id="needCost" min="0" step="0.01"
+                            placeholder="Enter cost" required>
+                    </div>
+                </div>
+
+                <button class="primary-btn" type="submit">+ Add Household Need</button>
+            </form>
+
+            <div class="needs-summary">
+                <div>
+                    <span>Total Household Needs Cost</span>
+                    <h2 id="needsTotalCost">৳0.00</h2>
+                </div>
+                <div>
+                    <span>Total Contributions</span>
+                    <h2 id="needsTotalPaid">৳0.00</h2>
+                </div>
+            </div>
+
+            <div id="needsList" class="needs-list"></div>
+        </section>
+
+
+        <footer class="footer">
+            <p>Eight Horse Man Flat Meal Tracker</p>
+            <small>Designed and made by Redwan Adel Priyo</small>
+        </footer>
+
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+
+
