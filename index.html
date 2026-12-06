@@ -1,4 +1,5 @@
 
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +11,24 @@
 
 <body>
 
-<div class="app">
+<div id="loginScreen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#101827;font-family:Arial,sans-serif;">
+    <form id="loginForm" style="width:100%;max-width:420px;background:#fff;padding:32px;border-radius:16px;box-shadow:0 15px 45px rgba(0,0,0,.25);">
+        <h2 style="margin:0 0 8px;color:#172033;">Eight Horse Man</h2>
+        <p style="margin:0 0 24px;color:#667085;">Sign in to access the shared Meal Tracker.</p>
+
+        <label for="loginEmail" style="display:block;margin:12px 0 6px;color:#344054;">Shared Email</label>
+        <input id="loginEmail" type="email" required autocomplete="username" placeholder="Enter shared email" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d0d5dd;border-radius:8px;">
+
+        <label for="loginPassword" style="display:block;margin:16px 0 6px;color:#344054;">Shared Password</label>
+        <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter shared password" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d0d5dd;border-radius:8px;">
+
+        <button type="submit" id="loginButton" style="width:100%;margin-top:20px;padding:13px;border:0;border-radius:8px;background:#315efb;color:white;font-weight:700;cursor:pointer;">Sign In</button>
+
+        <p id="loginError" role="alert" style="color:#b42318;font-size:14px;margin:14px 0 0;"></p>
+    </form>
+</div>
+
+<div class="app" id="appRoot" style="display:none;">
 
     <aside class="sidebar">
         <div class="brand">
@@ -36,7 +54,6 @@
         </div>
     </aside>
 
-
     <main class="main-content">
 
         <header class="topbar" id="dashboard">
@@ -50,9 +67,12 @@
             <div class="month-control">
                 <label for="monthPicker">Select Month</label>
                 <input type="month" id="monthPicker">
+
+                <button type="button" id="logoutButton" style="margin-top:10px;padding:8px 12px;border:0;border-radius:7px;cursor:pointer;">Sign Out</button>
+
+                <small id="syncStatus" style="display:block;margin-top:6px;">Connecting...</small>
             </div>
         </header>
-
 
         <section class="stats">
             <div class="stat-card">
@@ -79,7 +99,6 @@
                 <h2 id="dinnerCount">0</h2>
             </div>
         </section>
-
 
         <!-- MEAL RECORDS -->
         <section class="panel" id="meal-section">
@@ -111,7 +130,6 @@
                 <span><i class="legend-dot empty-dot"></i> Not entered</span>
             </div>
         </section>
-
 
         <!-- TOTAL COST -->
         <section class="panel" id="cost-section">
@@ -154,7 +172,6 @@
             </p>
         </section>
 
-
         <!-- MEAL RATE -->
         <section class="panel" id="rate-section">
             <div class="section-heading">
@@ -188,7 +205,6 @@
                 </table>
             </div>
         </section>
-
 
         <!-- PROBLEMS AND OPINIONS -->
         <section class="panel" id="complaint-section">
@@ -231,7 +247,6 @@
             <div class="entry-list" id="complaintList"></div>
         </section>
 
-
         <!-- HOUSEHOLD NEEDS -->
         <section class="panel" id="needs-section">
             <div class="section-heading">
@@ -273,7 +288,6 @@
             <div id="needsList" class="needs-list"></div>
         </section>
 
-
         <footer class="footer">
             <p>Eight Horse Man Flat Meal Tracker</p>
             <small>Designed and made by Redwan Adel Priyo</small>
@@ -282,8 +296,10 @@
     </main>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="script.js"></script>
+
 </body>
 </html>
-
-
