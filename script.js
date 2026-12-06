@@ -1,7 +1,41 @@
+ const STORAGE_KEY = "eightHorseManMealTracker";
 
-const STORAGE_KEY = "eightHorseManMealTracker";
+// Firebase project configuration
+
+// Firebase project configuration
+const firebaseConfig = {
+    apiKey: "AIzaSyC3hjTwRjBRLstnsyk84vMpAvlwIdO0YEE",
+    authDomain: "eight-horse-men-meal-tracker.firebaseapp.com",
+    databaseURL: "https://eight-horse-men-meal-tracker-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "eight-horse-men-meal-tracker",
+    storageBucket: "eight-horse-men-meal-tracker.firebasestorage.app",
+    messagingSenderId: "723052179273",
+    appId: "1:723052179273:web:196341c92e86ee1f767498",
+    measurementId: "G-B2XQELMP1Q"
+};
+
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const database = firebase.database();
+const sharedDataRef = database.ref("mealTrackerData");
+let currentUser = null;
+let remoteReady = false;
 
 const monthPicker = document.getElementById("monthPicker");
+const loginScreen = document.getElementById("loginScreen");
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+const loginButton = document.getElementById("loginButton");
+const appRoot = document.getElementById("appRoot");
+const syncStatus = document.getElementById("syncStatus");
+
+function setSyncStatus(message) {
+    if (syncStatus) syncStatus.textContent = message;
+}
 
 
 // ============================================
@@ -51,6 +85,16 @@ let appData = loadData();
 
 function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+
+    if (currentUser && remoteReady) {
+        setSyncStatus("Saving...");
+        sharedDataRef.set(appData)
+            .then(() => setSyncStatus("Synced"))
+            .catch(error => {
+                console.error("Firebase save failed:", error);
+                setSyncStatus("Sync failed - check connection");
+            });
+    }
 }
 
 
@@ -326,7 +370,8 @@ function renderTable() {
                 cell.className = "meal-cell";
 
                 const button = document.createElement("button");
-                button.className = "meal-btn";
+
+                   button.className = "meal-btn";
 
                 if (value === undefined || value === "") {
                     button.textContent = "–";
@@ -875,10 +920,121 @@ function renderWebsite() {
     renderNeeds();
 }
 
-saveData();
-renderWebsite();
+// ============================================
+// FIREBASE LOGIN AND SHARED DATABASE
+// ============================================
+
+loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    loginError.textContent = "";
+    loginButton.disabled = true;
+    loginButton.textContent = "Signing in...";
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    try {
+        await auth.signInWithEmailAndPassword(email, password);
+    } catch (error) {
+        console.error("Login failed:", error);
+        loginError.textContent = getLoginErrorMessage(error);
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Sign In";
+    }
+});
+
+function getLoginErrorMessage(error) {
+    if (error.code === "auth/invalid-credential" ||
+        error.code === "auth/wrong-password" ||
+        error.code === "auth/user-not-found") {
+        return "Incorrect email or password. Please check and try again.";
+    }
+    if (error.code === "auth/unauthorized-domain") {
+        return "This website domain is not authorized in Firebase Authentication settings.";
+    }
+    if (error.code === "auth/too-many-requests") {
+        return "Too many attempts. Please wait and try again.";
+    }
+    return error.message || "Unable to sign in. Please try again.";
+}
+
+document.getElementById("logoutButton").addEventListener("click", () => {
+    auth.signOut();
+});
+
+auth.onAuthStateChanged(async user => {
+    currentUser = user;
+    remoteReady = false;
+
+    if (!user) {
+        remoteReady = false;
+        sharedDataRef.off("value");
+        appRoot.style.display = "none";
+        loginScreen.style.display = "flex";
+        setSyncStatus("Signed out");
+        return;
+    }
+
+    loginScreen.style.display = "none";
+    appRoot.style.display = "block";
+    setSyncStatus("Loading shared data...");
+
+    try {
+        const snapshot = await sharedDataRef.once("value");
+        const remoteData = snapshot.val();
+
+        if (remoteData && Array.isArray(remoteData.people) &&
+            remoteData.records && typeof remoteData.records === "object") {
+            appData = {
+                people: remoteData.people,
+                records: remoteData.records,
+                monthlyCosts: remoteData.monthlyCosts || {},
+                complaints: remoteData.complaints || [],
+                needs: remoteData.needs || []
+            };
+        } else {
+            // First login: keep this browser's existing data and upload it.
+            appData = loadData();
+            await sharedDataRef.set(appData);
+        }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        remoteReady = true;
+        renderWebsite();
+
+        // Update this page whenever another signed-in device changes the data.
+        sharedDataRef.on("value", liveSnapshot => {
+            const latest = liveSnapshot.val();
+
+            if (!remoteReady || !latest || !Array.isArray(latest.people)) {
+                return;
+            }
+
+            appData = {
+                people: latest.people,
+                records: latest.records || {},
+                monthlyCosts: latest.monthlyCosts || {},
+                complaints: latest.complaints || [],
+                needs: latest.needs || []
+            };
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            renderWebsite();
+            setSyncStatus("Synced");
+        }, error => {
+            console.error("Firebase live sync failed:", error);
+            setSyncStatus("Live sync failed");
+        });
+
+        setSyncStatus("Synced");
+    } catch (error) {
+        console.error("Could not load shared Firebase data:", error);
+        setSyncStatus("Database connection failed");
+        alert("Could not load shared data. Check your Firebase database rules and internet connection.");
+    }
+});
 
 // =============================================
 // END OF MEAL TRACKER JAVASCRIPT
 // =============================================
-
